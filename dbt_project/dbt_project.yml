@@ -1,0 +1,28 @@
+name: "ab_experiment_engine"
+version: "1.0.0"
+config-version: 2
+
+profile: "ab_experiment_engine"
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+vars:
+  s3_bucket: "{{ env_var('S3_BUCKET', 'ab-experiment-lake') }}"
+  attribution_window_days: 7
+
+models:
+  ab_experiment_engine:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table

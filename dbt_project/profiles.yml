@@ -1,0 +1,21 @@
+ab_experiment_engine:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('DUCKDB_PATH', '../data/ab_experiments.duckdb') }}"
+      threads: 4
+      extensions:
+        - httpfs
+      settings:
+        ca_cert_file: "{{ env_var('AWS_CA_BUNDLE') }}"
+        enable_server_cert_verification: true
+      secrets:
+        - type: s3
+          provider: config
+          key_id: "{{ env_var('AWS_ACCESS_KEY_ID') }}"
+          secret: "{{ env_var('AWS_SECRET_ACCESS_KEY') }}"
+          region: "{{ env_var('AWS_REGION', 'us-east-1') }}"
+          endpoint: "{{ env_var('DUCKDB_S3_ENDPOINT', '127.0.0.1:9297') }}"
+          url_style: path
+          use_ssl: true

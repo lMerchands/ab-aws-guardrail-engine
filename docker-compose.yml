@@ -1,0 +1,38 @@
+services:
+  aws-emulator:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM public.ecr.aws/amazonlinux/amazonlinux:2023-minimal
+        ARG TARGETARCH
+        RUN if ! command -v curl >/dev/null 2>&1; then \
+              microdnf install -y curl-minimal && microdnf clean all; \
+            fi \
+            && case "$${TARGETARCH}" in \
+              arm64) ARCH="aarch64" ;; \
+              amd64) ARCH="x86_64" ;; \
+              *) echo "Unsupported architecture: $${TARGETARCH}" && exit 1 ;; \
+            esac \
+            && curl -fsSL "https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/latest/aws-emulator-$${ARCH}.rpm" -o /tmp/aws-emulator.rpm \
+            && rpm -i /tmp/aws-emulator.rpm \
+            && rm -f /tmp/aws-emulator.rpm \
+            && mkdir -p /home/emulator/.aws/emulator \
+            && chown -R 1000:1000 /home/emulator
+        USER 1000
+        ENV HOME=/home/emulator \
+            EMULATOR_BIND_ADDRESS=0.0.0.0 \
+            EMULATOR_TELEMETRY=off
+        ENTRYPOINT ["aws-emulator"]
+    container_name: ab-aws-emulator
+    command: ["-b", "0.0.0.0", "-p", "9297"]
+    ports:
+      - "127.0.0.1:9297:9297"
+    volumes:
+      - ./.aws-emulator:/home/emulator/.aws/emulator
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS --cacert /home/emulator/.aws/emulator/9297/ca.pem https://127.0.0.1:9297/__admin/health"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+      start_period: 3s

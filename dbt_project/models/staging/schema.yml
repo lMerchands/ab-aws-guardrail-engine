@@ -1,0 +1,66 @@
+version: 2
+
+models:
+  - name: stg_exposures
+    description: "Deduplicated experiment exposure logs at the canonical (experiment_id, user_id) unit grain."
+    columns:
+      - name: exposure_key
+        description: "Surrogate primary key combining experiment_id and user_id."
+        tests:
+          - unique
+          - not_null
+      - name: experiment_id
+        description: "Unique identifier of the A/B experiment."
+        tests:
+          - not_null
+      - name: user_id
+        description: "Randomization unit identifier."
+        tests:
+          - not_null
+      - name: variant
+        description: "First-seen assigned variant (intent-to-treat)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['control', 'treatment']
+      - name: expected_allocation
+        description: "Configured treatment traffic allocation ratio."
+        tests:
+          - not_null
+      - name: first_exposed_at
+        description: "Timestamp of initial user exposure to the experiment."
+        tests:
+          - not_null
+
+  - name: stg_events
+    description: "Deduplicated behavioral, revenue, and telemetry events read directly from S3 Parquet."
+    columns:
+      - name: event_id
+        description: "Unique event identifier."
+        tests:
+          - unique
+          - not_null
+      - name: user_id
+        description: "User associated with the event."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_exposures')
+                field: user_id
+      - name: event_type
+        description: "Domain event type."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['page_view', 'add_to_cart', 'purchase', 'api_error']
+      - name: event_timestamp
+        description: "UTC timestamp when the event occurred."
+        tests:
+          - not_null
+      - name: revenue_usd
+        description: "Monetary value in USD associated with the event."
+        tests:
+          - not_null

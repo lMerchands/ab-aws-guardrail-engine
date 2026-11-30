@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: fct_user_experiment_metrics
+    description: "Semantic metric layer at the (experiment_id, user_id) grain with CUPED covariates and guardrail metrics."
+    columns:
+      - name: exposure_key
+        description: "Primary key matching stg_exposures."
+        tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_exposures')
+                field: exposure_key
+      - name: experiment_id
+        description: "Experiment identifier."
+        tests:
+          - not_null
+      - name: user_id
+        description: "Randomization unit identifier."
+        tests:
+          - not_null
+      - name: variant
+        description: "Intent-to-treat variant assignment."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['control', 'treatment']
+      - name: converted
+        description: "Binary conversion indicator (1 if purchased within attribution window)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+      - name: total_revenue
+        description: "Attributed revenue in USD within the causal attribution window."
+        tests:
+          - not_null
+      - name: has_error
+        description: "Binary guardrail indicator (1 if any API error occurred within attribution window)."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]

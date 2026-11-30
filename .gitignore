@@ -1,0 +1,26 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local AWS Emulator state & certificates
+.aws-emulator/
+
+# DuckDB & local data artifacts
+data/
+*.duckdb
+*.duckdb.wal
+
+# dbt artifacts
+dbt_project/target/
+dbt_project/logs/
+dbt_project/dbt_packages/
+.user.yml
+
+# Environment files
+.env
+.env.*
+
+# OS
+.DS_Store
